@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Mneme — The Gallery</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #0b1114;
+        color: #fff5dd;
+        margin: 0;
+        overflow: hidden;
+        font:
+          14px system-ui,
+          sans-serif;
+      }
+      canvas,
+      #shade {
+        position: fixed;
+        inset: 0;
+      }
+      #shade {
+        pointer-events: none;
+        background:
+          radial-gradient(
+            ellipse at center,
+            transparent 48%,
+            #06050245 90%,
+            #02020394
+          ),
+          linear-gradient(#0005, transparent 18% 80%, #0006);
+      }
+      header,
+      nav,
+      #guide,
+      #prompt,
+      #aim {
+        position: fixed;
+        display: flex;
+        align-items: center;
+      }
+      header {
+        top: 32px;
+        left: 36px;
+        gap: 16px;
+        text-shadow: 0 2px 8px black;
+      }
+      svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      header svg {
+        width: 43px;
+        color: #ffda91;
+        filter: drop-shadow(0 1px 4px black);
+      }
+      small {
+        display: block;
+        color: #f7d79b;
+        text-transform: uppercase;
+        font: bold 10px system-ui;
+        letter-spacing: 3px;
+      }
+      h1,
+      h2 {
+        font:
+          normal 29px Georgia,
+          serif;
+        margin: 4px 0 0;
+      }
+      nav {
+        top: 34px;
+        right: 36px;
+        gap: 12px;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+        background: #131613a8;
+        border: 1px solid #f4dfa559;
+        cursor: pointer;
+        border-radius: 7px;
+        padding: 12px;
+      }
+      button:hover {
+        background: #59472c;
+      }
+      nav button {
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        backdrop-filter: blur(8px);
+      }
+      nav svg {
+        width: 20px;
+      }
+      #aim,
+      #prompt,
+      #guide {
+        pointer-events: none;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+      #aim {
+        top: 50%;
+        height: 5px;
+        width: 5px;
+        border-radius: 100%;
+        background: #fff9e7;
+        box-shadow: 0 0 5px #161616;
+      }
+      #guide,
+      #prompt {
+        gap: 10px;
+        white-space: nowrap;
+        background: #0c100ed9;
+        backdrop-filter: blur(10px);
+        border: 1px solid #e1cb953d;
+        padding: 13px 20px;
+        bottom: 8px;
+        border-radius: 10px;
+        font-size: 13px;
+        color: #faf4e8;
+      }
+      #guide i {
+        width: 1px;
+        height: 18px;
+        background: #fff3;
+        margin: 0 7px;
+      }
+      kbd {
+        font: 600 11px system-ui;
+        letter-spacing: 1px;
+        padding: 4px 7px;
+        border-radius: 4px;
+        border: 1px solid #fff5;
+        background: #fff1;
+      }
+      #prompt {
+        bottom: 24%;
+      }
+      #guide svg {
+        width: 16px;
+        color: #ffdfa3;
+      }
+      dialog {
+        background: #111d1cef;
+        color: inherit;
+        width: min(410px, 94vw);
+        border: 1px solid #b79963;
+        border-radius: 14px;
+        padding: 30px;
+        backdrop-filter: blur(18px);
+      }
+      dialog::backdrop {
+        background: #04070599;
+      }
+      dialog button {
+        width: 100%;
+        margin-top: 9px;
+      }
+      dialog p {
+        line-height: 1.7;
+        color: #d7d5ca;
+      }
+      h2 {
+        font-size: 36px;
+      }
+      form {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 18px 0 0;
+      }
+      input {
+        min-width: 0;
+        width: 48%;
+        cursor: text;
+      }
+      form button {
+        margin: 0;
+      }
+      #resume {
+        background: #edd39c;
+        color: #17211f;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 680px) {
+        header {
+          left: 15px;
+          top: 16px;
+          gap: 8px;
+        }
+        nav {
+          right: 15px;
+          top: 16px;
+        }
+        #guide {
+          font-size: 11px;
+          padding: 8px;
+          gap: 5px;
+        }
+        #guide i {
+          margin: 0 1px;
+        }
+        h1 {
+          font-size: 22px;
+        }
+      }
+      details {
+        border-block: 1px solid #b7996359;
+        padding: 12px 0;
+        margin-bottom: 8px;
+      }
+      summary {
+        cursor: pointer;
+        color: #f7d79b;
+      }
+      #count,
+      li span {
+        float: right;
+      }
+      #entries {
+        padding: 0;
+        list-style: none;
+        font-size: 13px;
+        line-height: 1.95;
+      }
+      li span {
+        color: #c4b998;
+      }
+      @media (max-width: 640px) {
+        #guide {
+          white-space: normal;
+          flex-wrap: wrap;
+          width: 94vw;
+          justify-content: center;
+        }
+        #guide i {
+          display: none;
+        }
+      }
+      #stars,
+      #toast {
+        border: 1px solid #e9c98766;
+        background: #0c1317cc;
+        color: #ffe2a2;
+        padding: 9px 16px;
+        border-radius: 22px;
+        backdrop-filter: blur(10px);
+        font-variant-numeric: tabular-nums;
+      }
+      #stars {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+      }
+      #stars b {
+        font-size: 20px;
+      }
+      #stars.won {
+        box-shadow: 0 0 19px #ffe37075;
+      }
+      #toast {
+        position: fixed;
+        top: 19%;
+        left: 50%;
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+      #sky {
+        display: block;
+        width: 100%;
+        background: radial-gradient(ellipse, #233d43, #0c181a);
+        border-radius: 6px;
+      }
+      #goal {
+        color: #ffda91;
+      }
+      .caves {
+        display: flex;
+        gap: 8px;
+      }
+      dialog {
+        max-height: 90vh;
+        overflow: auto;
+      }
+      dialog p {
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      dialog button {
+        padding: 10px;
+      }
+      @media (max-width: 660px) {
+        #stars {
+          position: fixed;
+          right: 15px;
+          top: 74px;
+        }
+      }
+      #laps {
+        position: fixed;
+        top: 96px;
+        left: 96px;
+        letter-spacing: 1.1px;
+        font-size: 12px;
+        color: #ffdf9f;
+        text-shadow: 0 1px 5px black;
+      }
+      #loop {
+        border-color: #e2b366;
+        color: #ffe2a2;
+      }
+      @media (max-width: 650px) {
+        #laps {
+          left: 65px;
+          top: 70px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="shade"></div>
+    <header>
+      <svg viewBox="0 0 48 52">
+        <path
+          d="M24 1 46 13.5v25L24 51 2 38.5v-25zM2 13.5 24 26l22-12.5M24 26v25M24 1v12L13 19.75v12.5L24 39l11-6.75v-12.5L24 13M2 38.5l11-6.25m22 0 11 6.25"
+        />
+      </svg>
+      <div>
+        <small id="level">Floor 01</small>
+        <h1 id="title">The Gallery</h1>
+      </div>
+    </header>
+    <div id="toast" hidden></div>
+    <div id="laps" hidden></div>
+    <nav>
+      <div id="stars" hidden title="Fly through gold stars to collect them">
+        <b>✦</b><span id="progress"></span>
+      </div>
+      <button id="sound" aria-label="Toggle sound" title="Sound (M)">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9h4l6-5v16l-6-5H3z" />
+          <path id="waves" d="m17 10 5 5m0-5-5 5" />
+        </svg></button
+      ><button id="pause" aria-label="Pause" title="Pause (Esc)">
+        <svg viewBox="0 0 24 24">
+          <path stroke-width="3.5" d="M8 5v14M16 5v14" />
+        </svg>
+      </button>
+    </nav>
+    <div id="aim"></div>
+    <div id="prompt" hidden></div>
+    <div id="guide">
+      <kbd>W A S D</kbd> Move<i></i
+      ><svg viewBox="0 0 18 24">
+        <rect x="2" y="1" width="14" height="22" rx="7" />
+        <path d="M9 5v4" />
+      </svg>
+      Click to look<i></i><kbd>E</kbd> Interact
+    </div>
+    <dialog id="menu">
+      <small>Mneme &nbsp; / &nbsp; Exploration</small>
+      <h2>Journey paused</h2>
+      <p id="routeHelp" hidden>
+        Hold W from Solstice Gate to fly the gold circuit. Green and violet
+        routes also return here. Blue openings lead into the maze. B marks a
+        room. T takes you back to the Hive.
+      </p>
+      <p id="goal"></p>
+      <svg
+        id="sky"
+        viewBox="0 0 340 68"
+        aria-label="Astral star collection"
+      ></svg>
+      <p>
+        Fly through gold stars to collect them. Complete a constellation with
+        12, or seek out all 24. Progress saves per seed.
+      </p>
+      <p>
+        WASD to move, mouse or arrows to look, Shift to hurry. E switches lamps
+        on foot. In flight, Q and E roll, X levels the view, Space and C rise or
+        dive, and B marks a chamber.
+      </p>
+      <details>
+        <summary>Field journal <span id="count"></span></summary>
+        <p>
+          Look closely at a floating miniature and press F to record its
+          location. Brass frames lead up, blue frames down.
+        </p>
+        <ul id="entries"></ul>
+      </details>
+      <button id="foil" aria-pressed="true">Holographic foil · On (H)</button>
+      <button id="resume">Resume</button
+      ><button id="home">Return to the gallery</button
+      ><button id="fly">Enter the honeycomb</button>
+      <button id="loop">Enter the Diamond Torus · T</button>
+      <div class="caves">
+        <button id="cave1">Lantern Grove</button
+        ><button id="cave2">Astral Foundry</button>
+      </div>
+      <button id="xr" hidden>Enter VR</button>
+      <form id="world">
+        <label for="seed">Seed</label
+        ><input
+          id="seed"
+          type="number"
+          min="1"
+          max="4294967295"
+          required
+        /><button>Load</button>
+      </form>
+      <button id="random">Generate new maze</button>
+    </dialog>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
